@@ -1,0 +1,23 @@
+{
+  "name": "github-client",
+  "productName": "GitHub Client",
+  "version": "3.0.0",
+  "description": "GitHub 独立 Windows 桌面客户端：内置加速器、GitHub 浏览与页面中文化、下载管理",
+  "main": "src/main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Aiphile",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aiphile/github-client.git"
+  },
+  "homepage": "https://github.com/Aiphile/github-client",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-packager . \"GitHub Client\" --platform=win32 --arch=x64 --electron-version=45.8.2 --icon=assets/app.ico --out=dist --overwrite --asar --prune=true --ignore=^/(runtime|dist|tests|qa|plugin|android|node_modules|_build|\\.git)"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}

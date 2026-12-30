@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub 客户端</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand" id="brandArea">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="8" r="2.4"/><path d="M6 7.4v9.2"/><path d="M18 10.4c0 4.2-5.6 3.7-10.8 5.5"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong id="brandTitle" data-i18n="appName">GitHub 客户端</strong>
+        <span data-i18n="brandSub">内置加速器 · 页面中文化 · 下载管理</span>
+      </div>
+    </div>
+
+    <nav class="nav-group" aria-label="导航">
+      <button id="btnBack" class="icon-btn" disabled data-i18n-title="backTitle" title="后退 (Alt+←)" aria-label="后退">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button id="btnForward" class="icon-btn" disabled data-i18n-title="forwardTitle" title="前进 (Alt+→)" aria-label="前进">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button id="btnReload" class="icon-btn" data-i18n-title="reloadTitle" title="刷新 (Ctrl+R / F5)" aria-label="刷新">
+        <svg id="reloadIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+      </button>
+      <button id="btnHome" class="icon-btn" data-i18n-title="homeTitle" title="GitHub 首页" aria-label="首页">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      </button>
+    </nav>
+
+    <form id="addressForm" class="address-bar" autocomplete="off">
+      <span class="addr-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      </span>
+      <input id="addressInput" type="text" spellcheck="false" autocomplete="off" data-i18n-placeholder="addressPlaceholder" placeholder="输入 GitHub 地址、owner/repo 或搜索关键词" aria-label="地址栏">
+      <button id="btnGo" class="addr-go" type="submit" data-i18n-title="goTitle" title="访问" aria-label="访问">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+
+    <div class="top-actions">
+      <button id="btnTranslate" class="pill-toggle" data-i18n-title="translateTitle" title="网页中文化（Ctrl+T）">
+        <span class="lang-glyph" aria-hidden="true">文/A</span>
+        <span id="translatePillText" data-i18n="translateOn">翻译</span>
+      </button>
+      <button id="accelChip" class="status-chip off" data-i18n-title="accelChipTitle" title="查看加速状态">
+        <span class="dot"></span>
+        <span id="accelChipText">检测中</span>
+      </button>
+      <button id="btnDownloads" class="icon-btn badge-btn" data-i18n-title="downloadsTitle" title="下载管理 (Ctrl+D)" aria-label="下载">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+        <span id="dlBadge" class="badge" hidden>0</span>
+      </button>
+      <button id="btnLang" class="lang-btn" data-i18n-title="langSwitchTitle" title="切换语言">EN</button>
+      <button id="btnSidebar" class="icon-btn active" data-i18n-title="sidebarTitle" title="显示/隐藏侧栏" aria-label="侧栏">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="browser-pane" id="browserPane">
+      <div id="loadBar" class="load-bar"><div class="load-bar-inner"></div></div>
+      <div id="findBar" class="find-bar" hidden>
+        <input id="findInput" type="text" data-i18n-placeholder="findPlaceholder" placeholder="在页面中查找" aria-label="在页面中查找">
+        <span id="findCount" class="find-count">0/0</span>
+        <button id="findPrev" class="find-btn" data-i18n-title="findPrevTitle" title="上一个">↑</button>
+        <button id="findNext" class="find-btn" data-i18n-title="findNextTitle" title="下一个">↓</button>
+        <button id="findClose" class="find-btn" data-i18n-title="findCloseTitle" title="关闭">×</button>
+      </div>
+      <div id="webviewHost" class="webview-host"></div>
+
+      <div id="startupOverlay" class="overlay">
+        <div class="overlay-inner">
+          <div class="spinner big"></div>
+          <h2 data-i18n="startingTitle">正在启动 GitHub 客户端</h2>
+          <p id="startupDetail" class="overlay-detail">1 / 3　启动加速核心…</p>
+          <div class="startup-steps">
+            <span class="step active" data-step="1"></span><span class="step" data-step="2"></span><span class="step" data-step="3"></span>
+          </div>
+          <div id="startupSlow" class="startup-slow" hidden>
+            <p class="slow-detail" data-i18n="slowDetail">当前线路可能在重试。你可以继续等待、重新加载，或还原网络改用直连浏览。</p>
+            <div class="overlay-actions">
+              <button id="btnSlowWait" class="btn" data-i18n="slowWait">继续等待</button>
+              <button id="btnSlowRetry" class="btn btn-primary" data-i18n="slowRetry">重新加载</button>
+              <button id="btnSlowDirect" class="btn btn-ghost" data-i18n="slowDirect">还原网络并直连浏览</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorOverlay" class="overlay error-overlay" hidden>
+        <div class="overlay-inner">
+          <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5h-19L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <h2 data-i18n="errorTitle">暂时无法打开 GitHub</h2>
+          <p id="errorDetail" class="overlay-detail">网络连接失败</p>
+          <div class="overlay-actions">
+            <button id="btnRetry" class="btn btn-primary" data-i18n="retry">重试</button>
+            <button id="btnErrorDirect" class="btn btn-warn" data-i18n="errorDirect">还原网络并直连</button>
+            <button id="btnErrorOpenAccel" class="btn" data-i18n="viewAccel">查看加速状态</button>
+            <button id="btnOpenSystem" class="btn btn-ghost" data-i18n="openSystem">用系统浏览器打开</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="sidebar" class="sidebar" aria-label="控制面板">
+      <!-- 网络加速 -->
+      <section class="card accel-card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>
+            <span data-i18n="accelTitle">网络加速</span>
+          </div>
+          <span id="accelBadge" class="mini-badge state-on">加速中</span>
+        </div>
+
+        <div class="accel-hero">
+          <div id="accelOrb" class="accel-orb on"><span class="orb-core"></span></div>
+          <div class="accel-hero-text">
+            <div id="accelStatusTitle" class="accel-status">正在读取状态…</div>
+            <div id="accelStatusSub" class="accel-sub">内置加速器会随客户端自动开启</div>
+          </div>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="status-label" data-i18n="stLocalProxy">本地代理</span>
+            <span id="stLocal" class="status-val">—</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label" data-i18n="stSystemProxy">系统代理</span>
+            <span id="stSystem" class="status-val">—</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label" data-i18n="stGitProxy">Git 代理</span>
+            <span id="stGit" class="status-val">—</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label" data-i18n="stNodes">优选线路</span>
+            <span id="stNodes" class="status-val">—</span>
+          </div>
+        </div>
+
+        <div class="test-row">
+          <div class="test-line">
+            <span class="test-dot" id="testDot"></span>
+            <span id="testText">尚未检测</span>
+          </div>
+          <button id="btnSelftest" class="link-btn" data-i18n="recheck">重新检测</button>
+        </div>
+
+        <div class="traffic-row">
+          <div class="traf"><span id="trafTotal">0</span><small data-i18n="trafTotal">加速请求</small></div>
+          <div class="traf"><span id="trafActive">0</span><small data-i18n="trafActive">活跃连接</small></div>
+          <div class="traf"><span id="trafBytes">0 B</span><small data-i18n="trafBytes">代理流量</small></div>
+        </div>
+
+        <div class="accel-actions">
+          <button id="btnAccelToggle" class="btn btn-primary btn-block">还原网络</button>
+        </div>
+        <p class="hint" data-i18n="accelHint">打开客户端时自动开启加速；点「还原网络」会把系统代理与 Git 代理恢复为直连，随时可再次开启。</p>
+      </section>
+
+      <!-- 下载管理 -->
+      <section class="card downloads-card" id="downloadsSection">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+            <span data-i18n="downloadsTitle">下载管理</span>
+            <span id="dlCount" class="count-pill" hidden>0</span>
+          </div>
+          <div class="card-tools">
+            <button id="btnOpenDlDir" class="link-btn" data-i18n="openFolder">打开文件夹</button>
+            <button id="btnClearDone" class="link-btn" data-i18n="clearDone">清除已完成</button>
+          </div>
+        </div>
+        <div id="downloadsList" class="downloads-list"></div>
+        <div id="dlEmpty" class="empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7.5 10l4.5 4 4.5-4"/><path d="M4 19.5h16"/></svg>
+          </div>
+          <div class="empty-title" data-i18n="dlEmptyTitle">还没有下载任务</div>
+          <div class="empty-sub" data-i18n="dlEmptySub">在 GitHub 下载文件或 Release 附件时，会自动出现在这里，可暂停、继续、取消或打开。</div>
+        </div>
+      </section>
+
+      <!-- 偏好设置 -->
+      <section class="card prefs-card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9c.24.6.82 1 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="prefsTitle">偏好设置</span>
+          </div>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-text">
+            <div class="pref-label" data-i18n="languageLabel">界面语言</div>
+            <div class="pref-sub" data-i18n="languageSub">切换菜单、工具栏与提示文字</div>
+          </div>
+          <div class="segmented" id="langSeg" role="group">
+            <button type="button" data-lang="zh">中文</button>
+            <button type="button" data-lang="en">English</button>
+          </div>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-text">
+            <div class="pref-label" data-i18n="translateLabel">网页中文化</div>
+            <div class="pref-sub" data-i18n="translateSub">翻译 GitHub 界面文字，关闭后还原英文原文</div>
+          </div>
+          <button id="toggleTranslate" class="switch" type="button" role="switch" aria-checked="true"><span></span></button>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-text">
+            <div class="pref-label" data-i18n="autostartLabel">开机自动启动</div>
+            <div class="pref-sub" data-i18n="autostartSub">开机后静默到托盘并自动开启加速</div>
+          </div>
+          <button id="toggleAutostart" class="switch" type="button" role="switch" aria-checked="false"><span></span></button>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-text">
+            <div class="pref-label" data-i18n="uninstallLabel">完全卸载</div>
+            <div class="pref-sub" data-i18n="uninstallSub">关闭客户端并还原网络、清理自启与缓存，删除整个程序文件夹</div>
+          </div>
+          <button id="btnUninstall" class="link-btn danger" type="button" data-i18n="uninstallBtn">完全卸载</button>
+        </div>
+
+        <div class="prefs-foot">
+          <span id="versionText" class="version-text">GitHub 客户端</span>
+          <div class="foot-actions">
+            <button id="btnClearCache" class="link-btn" data-i18n="clearCache">清除缓存</button>
+            <button id="btnOpenLogs" class="link-btn" data-i18n="openLogs">日志</button>
+          </div>
+        </div>
+        <div class="api-row" id="apiRow">
+          <span class="api-dot" id="apiDot"></span>
+          <span id="apiText" class="api-text">插件接口：检测中…</span>
+          <button id="btnCopyApi" class="link-btn" data-i18n="copyApi">复制地址</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+<div id="toastHost" class="toast-host" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
